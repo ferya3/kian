@@ -12,6 +12,7 @@
 #   DB_PASSWORD=...          رمز کاربر mysql (اگر DB=mysql و خالی باشد، ساخته می‌شود)
 #   SSL=1                    گرفتن گواهی Let's Encrypt (نیازمند DOMAIN و DNS آماده)
 #   SKIP_SYSTEM=1            پرش از نصب بسته‌های سیستمی (برای اجرای مجدد/به‌روزرسانی)
+#   SKIP_FAIL2BAN=1          پرش از نصبِ fail2ban (اگر سرور به مخزنِ اوبونتو دسترسی ندارد)
 #   BUNDLE=/root/kian-release-….tar.gz
 #                            نصب از بسته‌ی آماده به‌جای گیت — برای سروری که به
 #                            گیت‌هاب دسترسی ندارد (فیلتر). بسته را deploy/package.sh
@@ -58,6 +59,17 @@ command -v apt-get >/dev/null || die "این اسکریپت فقط برای او
 # apt را در دست دارد؛ بی این، نصب با «Could not get lock» می‌ایستاد و کلِ
 # به‌روزرسانیِ سایت برمی‌گشت — برای گرفتنِ بسته‌ای که از قبل نصب بود.
 apt-get() { command apt-get -o DPkg::Lock::Timeout=600 "$@"; }
+
+#
+# هیچ بسته‌ای حقِ پرسیدن ندارد — در هر حالت، نه فقط وقتی SKIP_SYSTEM=0 است.
+#
+# پیش‌تر این متغیرها فقط داخلِ «نصب بسته‌های سیستمی» تنظیم می‌شدند؛ در
+# به‌روزرسانی (SKIP_SYSTEM=1) نصبِ fail2ban بی آن‌ها اجرا می‌شد و needrestart ِ
+# اوبونتو پنجره‌ی «کدام سرویس‌ها راه‌اندازی مجدد شوند؟» را باز می‌کرد — پشتِ
+# ‎>/dev/null، نادیده — و اسکریپت بی‌صدا روی «fail2ban» می‌ماند.
+export DEBIAN_FRONTEND=noninteractive
+export NEEDRESTART_MODE=a
+export NEEDRESTART_SUSPEND=1
 
 # ---------------------------------------------------------------- بسته ----
 #
@@ -506,7 +518,22 @@ fi
 #
 # شکستش سایت را برنمی‌گرداند — fail2ban لایه‌ی اضافه است، نه شرطِ بالا بودن.
 step "fail2ban"
-if command -v fail2ban-client >/dev/null || apt-get install -y -qq fail2ban >/dev/null 2>&1; then
+
+# نصبِ fail2ban سقفِ زمانی دارد: لایه‌ی اضافه است و نباید کلِ به‌روزرسانی را
+# نگه دارد. دریافت جدا از نصب است تا فقط همان (که به شبکه وابسته است) با
+# timeout قطع شود — قطع‌کردنِ dpkg وسطِ نصب بسته را نیمه‌کاره می‌گذاشت.
+# ورودی از ‎/dev/null است: اسکریپت از curl | bash می‌آید و stdin خودِ اسکریپت است.
+fail2ban_install() {
+    [ "${SKIP_FAIL2BAN:-0}" = "1" ] && return 1
+    command -v fail2ban-client >/dev/null && return 0
+    printf '  نصبِ fail2ban (حداکثر ۵ دقیقه)…\n'
+    timeout 300 apt-get install -y -qq --download-only fail2ban </dev/null >/dev/null 2>&1 || return 1
+    apt-get install -y -qq fail2ban </dev/null >/dev/null 2>&1
+}
+
+if [ "${SKIP_FAIL2BAN:-0}" = "1" ]; then
+    printf '  SKIP_FAIL2BAN=1 — رد شد.\n'
+elif fail2ban_install; then
     touch "$APP_DIR/storage/logs/security.log"
     chown www-data:www-data "$APP_DIR/storage/logs/security.log"
 
@@ -535,16 +562,16 @@ findtime = 10m
 bantime  = 1h
 F2B
 
-    if fail2ban-client -t >/dev/null 2>&1; then
-        systemctl enable --now fail2ban >/dev/null 2>&1 || service fail2ban start >/dev/null 2>&1 || true
-        systemctl restart fail2ban >/dev/null 2>&1 || service fail2ban restart >/dev/null 2>&1 || true
+    if timeout 30 fail2ban-client -t </dev/null >/dev/null 2>&1; then
+        timeout 60 systemctl enable --now fail2ban </dev/null >/dev/null 2>&1 || timeout 60 service fail2ban start </dev/null >/dev/null 2>&1 || true
+        timeout 60 systemctl restart fail2ban </dev/null >/dev/null 2>&1 || timeout 60 service fail2ban restart </dev/null >/dev/null 2>&1 || true
         printf '  SSH: ۶ تلاشِ ناموفق در ۱۰ دقیقه، پنل: ۱۰ — هر دو یک ساعت بسته\n'
     else
         rm -f /etc/fail2ban/jail.d/kian.conf
         printf '  \033[1;33m! پیکربندیِ fail2ban پذیرفته نشد؛ کنار گذاشته شد.\033[0m\n'
     fi
 else
-    printf '  \033[1;33m! fail2ban نصب نشد؛ سایت بی آن هم کار می‌کند.\033[0m\n'
+    printf '  \033[1;33m! fail2ban نصب نشد (یا دیر کرد)؛ سایت بی آن هم کار می‌کند.\033[0m\n'
 fi
 
 # ------------------------------------------------------------- دسترسی‌ها ----
