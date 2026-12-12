@@ -2,7 +2,7 @@
 #
 # نصب سایت کیان بهساز روی سرور اوبونتو (۲۲.۰۴ / ۲۴.۰۴)
 #
-#   curl -fsSL https://raw.githubusercontent.com/ferya3/kian/claude/loving-babbage-3kd7tm/deploy/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/ferya3/kian/main/deploy/install.sh | sudo bash
 #
 # متغیرهای قابل تنظیم (همه اختیاری):
 #   DOMAIN=kiyanbehsaz.com   دامنه‌ی سایت؛ پیش‌فرض: هر هاستی
@@ -30,8 +30,8 @@
 set -euo pipefail
 
 REPO="${REPO:-https://github.com/ferya3/kian.git}"
-SELF_URL="${SELF_URL:-https://raw.githubusercontent.com/ferya3/kian/claude/loving-babbage-3kd7tm/deploy/install.sh}"
-DEFAULT_BRANCH="claude/loving-babbage-3kd7tm"
+SELF_URL="${SELF_URL:-https://raw.githubusercontent.com/ferya3/kian/main/deploy/install.sh}"
+DEFAULT_BRANCH="main"
 # خالی یعنی «هرچه روی سرور هست»؛ پایین‌تر، پس از پیداشدن نصبِ قبلی، پر می‌شود
 BRANCH="${BRANCH:-}"
 APP_DIR="${APP_DIR:-/var/www/kian}"

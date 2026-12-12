@@ -15,13 +15,13 @@
 ## نصب روی سرور اوبونتو — تک دستور
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ferya3/kian/claude/loving-babbage-3kd7tm/deploy/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/ferya3/kian/main/deploy/install.sh | sudo bash
 ```
 
 با دامنه، SSL و MySQL:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ferya3/kian/claude/loving-babbage-3kd7tm/deploy/install.sh \
+curl -fsSL https://raw.githubusercontent.com/ferya3/kian/main/deploy/install.sh \
   | sudo DOMAIN=kiyanbehsaz.com SSL=1 DB=mysql bash
 ```
 
@@ -41,11 +41,19 @@ curl -fsSL https://raw.githubusercontent.com/ferya3/kian/claude/loving-babbage-3
 **به‌روزرسانی** (pull، build مجدد، فقط مهاجرت‌های جدید — بدون seed دوباره):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ferya3/kian/claude/loving-babbage-3kd7tm/deploy/install.sh | sudo SKIP_SYSTEM=1 bash
+curl -fsSL https://raw.githubusercontent.com/ferya3/kian/main/deploy/install.sh | sudo SKIP_SYSTEM=1 bash
 ```
 
 اسکریپت را از روی curl اجرا کنید، نه نسخه‌ی داخل سرور: نسخه‌ی داخل سرور تا قبل از
 اجرای همین دستور قدیمی است و ممکن است اصلاحات بعدی را نداشته باشد.
+
+> **برنچ اصلی `main` است.** آخرین تغییرات همیشه آنجاست. سروری که قبلاً از
+> برنچ‌های `claude/...` نصب شده، روی همان برنچ می‌ماند؛ یک بار با `BRANCH=main`
+> اجرا کنید تا به `main` برود — از آن به بعد دستورِ بالا کافی است:
+>
+> ```bash
+> curl -fsSL https://raw.githubusercontent.com/ferya3/kian/main/deploy/install.sh | sudo SKIP_SYSTEM=1 BRANCH=main bash
+> ```
 
 > **`.env` از به‌روزرسانی جا نمی‌ماند — ولی خودش هم به‌روز نمی‌شود.**
 > اسکریپت فقط وقتی `.env` را می‌سازد که نباشد؛ روی نصب موجود دست‌نخورده
@@ -84,7 +92,7 @@ tar -xzOf /root/kian-release-X.tar.gz ./deploy/install.sh \
 ## دامنه و SSL — و حالتِ کلودفلر
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ferya3/kian/claude/loving-babbage-3kd7tm/deploy/install.sh \
+curl -fsSL https://raw.githubusercontent.com/ferya3/kian/main/deploy/install.sh \
   | sudo SKIP_SYSTEM=1 DOMAIN=kiyanbehsaz.com SSL=1 bash
 ```
 
@@ -232,10 +240,10 @@ Get-FileHash kian-backup-*.tar.gz                # ویندوز (PowerShell)
 scp kian-backup-*.tar.gz root@SERVER_IP:/root/
 
 # ۲) روی سرور: نصبِ خالی
-curl -fsSL https://raw.githubusercontent.com/ferya3/kian/claude/loving-babbage-3kd7tm/deploy/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/ferya3/kian/main/deploy/install.sh | sudo bash
 
 # ۳) روی سرور: بازگردانی
-curl -fsSL https://raw.githubusercontent.com/ferya3/kian/claude/loving-babbage-3kd7tm/deploy/restore.sh \
+curl -fsSL https://raw.githubusercontent.com/ferya3/kian/main/deploy/restore.sh \
   | sudo APP_URL=http://SERVER_IP bash -s -- /root/kian-backup-*.tar.gz
 ```
 
@@ -253,7 +261,7 @@ curl -fsSL https://raw.githubusercontent.com/ferya3/kian/claude/loving-babbage-3
 در Cloudflare) و گواهی بگیرید:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ferya3/kian/claude/loving-babbage-3kd7tm/deploy/install.sh \
+curl -fsSL https://raw.githubusercontent.com/ferya3/kian/main/deploy/install.sh \
   | sudo SKIP_SYSTEM=1 DOMAIN=kiyanbehsaz.com SSL=1 bash
 ```
 
